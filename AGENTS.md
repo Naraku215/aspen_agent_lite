@@ -129,7 +129,7 @@ block-reference/      单元模块建模手册（71 篇 + index.md + streams.md�
 notes/                复盘与经验笔记（system-fixes.md、examples-catalog.md 等）
 templates/            model_plan 模板（new-case.ps1 复制进 case）
 scripts/new-case.ps1       新建案例工作目录
-scripts/relayout-pfd.ps1   PFD 排布（TOPOLOGY_READY 后离线覆盖 model.bkp）
+scripts/relayout-pfd.ps1   PFD 排布（TOPOLOGY_READY 后离线重排，产物存 checkpoints\002-relayout.bkp，不覆盖原 bkp）
 scripts/show-aspen-window.ps1  恢复 Aspen 窗口（MCP 拉起默认隐藏）
 cases/                案例工作区（不进 git）
 ```
@@ -138,7 +138,7 @@ cases/                案例工作区（不进 git）
 
 | 用途 | 路径 |
 |---|---|
-| 项目根目录 | `d:\Projects\aspen-agent-lite` |
+| 项目根目录 | `D:\aspen_agent_mcp\aspen-agent-lite` |
 | Aspen 版本 | Aspen Plus V15.0 |
 | MCP 服务 | aspen-plus（Qoder 中为本 workspace 启用） |
 
