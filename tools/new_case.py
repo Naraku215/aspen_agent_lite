@@ -55,7 +55,7 @@ def main() -> int:
 
     print(f"created: {dest}")
     print("next: 用 aspen-model-plan 起草 model_plan.md，然后")
-    print(f"  python .qoder/skills/aspen-model-plan/scripts/lint_plan.py cases/{cid}/model_plan.md")
+    print(f"  python skills/aspen-model-plan/scripts/lint_plan.py cases/{cid}/model_plan.md")
     return 0
 
 

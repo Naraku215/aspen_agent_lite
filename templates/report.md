@@ -35,5 +35,5 @@
 - 例：未做独立 VLE 验证；未做塔板水力学；未做经济优化；某物性参数取自 ____。
 
 ## 8. 复现说明
-新会话打开 `model/work.bkp`，跑 `python .qoder/skills/aspen-plus-simulation/scripts/check_model.py model/work.bkp --json > model/audit.json` 与 `python .qoder/skills/aspen-plus-simulation/tests/test_offline.py`（需 Aspen 时跑 `tests/selftest_com.py`），
+新会话打开 `model/work.bkp`，跑 `python skills/aspen-plus-simulation/scripts/check_model.py model/work.bkp --json > model/audit.json` 与 `python skills/aspen-plus-simulation/tests/test_offline.py`（需 Aspen 时跑 `tests/selftest_com.py`），
 应得到本报告的关键数字（容差 ____）。

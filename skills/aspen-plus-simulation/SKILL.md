@@ -45,7 +45,6 @@ python scripts/probe_aspen_com.py          # 写能力缓存，后续直接复�
 | 从 .rep/.sum 取数 | `references/report-extraction.md` | `scripts/parse_rep_template.py` |
 | 交付前检查 | 本文件 §5 + `check_model.py` | `scripts/check_model.py` |
 | 流程图太乱/要重排 | `references/com-automation.md` §8 | `scripts/layout_bkp.py` |
-| COM 不通、要看 GUI | `references/gui-handoff.md` | 用户手动或 computer use |
 
 ## 按 plan 执行（有 model_plan 时）
 
@@ -129,7 +128,6 @@ python scripts/probe_aspen_com.py          # 写能力缓存，后续直接复�
 - `references/com-automation.md`：通道选择、标准流程、坑表、节点路径、扫描、**布局**。
 - `references/cross-validation.md`：Aspen 与 Cantera/CEA/Fluent/HTRI/手算的分工与记录格式。
 - `references/report-extraction.md`：.rep/.sum/.his 格式与取数。
-- `references/gui-handoff.md`：COM 不可用或必须人工看 GUI 时的任务书模板。
 - `scripts/probe_aspen_com.py`：能力探测 + 缓存。
 - `scripts/aspen_com.py`：薄驱动（打开/新建、读写、运行、导出、警告、扫描、反应）。
 - `scripts/check_model.py`：必填项审计（RPlug `REAC_TEMP`、RadFrac、RStoic 等）。

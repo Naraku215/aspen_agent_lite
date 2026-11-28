@@ -138,4 +138,4 @@ python scripts/layout_bkp.py work.bkp --out work_layout.bkp
 - 交付前人工看流程图有没有连错，或检查 GUI 状态栏的“所需输入不完整”。
 - COM 整体失效，需要人工确认 Aspen 本身正常。
 
-前两种先问用户能否自己点（通常一两分钟）；不方便时用 `gui-handoff.md` 的模板交给 computer use。
+前两种先问用户能否自己点（通常一两分钟）；不方便时交给人工或 computer use（按自己的任务书执行）。

@@ -1,69 +1,71 @@
-# 安装与首次运行
+# 安装
+
+## 通用原则
+
+- 把 `skills/` 下的两个目录注册到你所用 agent 平台的**技能目录**（支持 `SKILL.md` 即可）。
+- 把仓库根的 `AGENTS.md` 作为工作区规则/入口加载；平台不自动读时，在任务里明确引用它。
+- 脚本按相对路径运行，不需要安装成 Python 包。
 
 ## 环境
 
 - Windows + 已安装 Aspen Plus（版本不限，能力由执行侧探测决定）。
 - Python 3.10+，能 `import win32com.client`；核心只依赖 `pywin32`。
-- 可选：Cantera 3.x（仅 `equilibrium_check.py`）。
+- 可选：Cantera 3.x（仅平衡锚点脚本）。
 - 工作目录用纯 ASCII 路径。
 
 ```bat
 python -c "import sys; print(sys.executable); import win32com.client; print('COM OK')"
-python -m pip install -r .qoder\skills\aspen-plus-simulation\requirements.txt
+python -m pip install -r skills\aspen-plus-simulation\requirements.txt
 ```
 
-## Qoder（零配置）
+## Qoder
 
-1. 用 Qoder 打开本仓库根目录。
-2. `.qoder/skills/` 下的两个 skill 会被自动发现；在对话里确认能看到 `aspen-model-plan` 与 `aspen-plus-simulation`。
-3. 首次使用执行侧：
+项目级（只在当前仓库生效）：
 
-```bat
-python .qoder\skills\aspen-plus-simulation\scripts\probe_aspen_com.py
+```powershell
+New-Item -ItemType Directory -Force .qoder\skills | Out-Null
+New-Item -ItemType Junction -Path ".qoder\skills\aspen-model-plan" -Target "$PWD\skills\aspen-model-plan"
+New-Item -ItemType Junction -Path ".qoder\skills\aspen-plus-simulation" -Target "$PWD\skills\aspen-plus-simulation"
 ```
 
-4. 跑系统自检（不需要 Aspen）：
+用户级（所有项目可用）：把上面目标改到 `$HOME\.qoder\skills\...`。
+
+## Claude Code
+
+```powershell
+New-Item -ItemType Directory -Force .claude\skills | Out-Null
+New-Item -ItemType Junction -Path ".claude\skills\aspen-model-plan" -Target "$PWD\skills\aspen-model-plan"
+New-Item -ItemType Junction -Path ".claude\skills\aspen-plus-simulation" -Target "$PWD\skills\aspen-plus-simulation"
+```
+
+也可复制到 `$HOME\.claude\skills`。用 PowerShell 建 junction；Git Bash 的 `mklink /J` 在这种路径上不可靠。
+
+## Codex
+
+- 在仓库根打开即可加载 `AGENTS.md`。
+- 若你的 Codex 版本支持自定义 skills 目录，把 `skills/aspen-model-plan` 与 `skills/aspen-plus-simulation` 加入该目录；不支持时，在任务中直接引用 `skills/<name>/SKILL.md` 作为知识文件。
+
+## WorkBuddy / 其他平台
+
+- 用平台的技能/知识库导入功能，选择 `skills/<name>/SKILL.md`；或把 `skills/` 目录加入工作区知识源。
+- 入口规则引用根目录 `AGENTS.md`；平台若无工作区规则机制，把 `AGENTS.md` 内容作为系统提示/项目说明。
+
+## 首次运行
 
 ```bat
 python tools\verify_system.py
+python skills\aspen-plus-simulation\scripts\probe_aspen_com.py
 ```
 
-## Claude Code（按用户/项目安装）
-
-Claude Code 读取 `.claude/skills/<name>/SKILL.md`。任选一种：
-
-```powershell
-# 项目级（在仓库根执行；仅本仓库有效）
-New-Item -ItemType Junction -Path ".claude\skills\aspen-model-plan" -Target "$PWD\.qoder\skills\aspen-model-plan"
-New-Item -ItemType Junction -Path ".claude\skills\aspen-plus-simulation" -Target "$PWD\.qoder\skills\aspen-plus-simulation"
-
-# 或用户级（所有项目可用）
-New-Item -ItemType Junction -Path "$HOME\.claude\skills\aspen-model-plan" -Target "D:\path\to\aspen-agent-lite\.qoder\skills\aspen-model-plan"
-New-Item -ItemType Junction -Path "$HOME\.claude\skills\aspen-plus-simulation" -Target "D:\path\to\aspen-agent-lite\.qoder\skills\aspen-plus-simulation"
-```
-
-用 PowerShell 建 junction；Git Bash 的 `mklink /J` 在这种路径上不可靠。
-
-## 其他 agent
-
-- 入口：把根 `AGENTS.md` 作为工作区规则加载（或 `CLAUDE.md`/系统提示引用它）。
-- skill：把 `.qoder/skills/<name>/SKILL.md` 及其目录注册为 skill/知识目录；`SKILL.md` 的 frontmatter 与目录名一致。
-- 脚本按相对路径运行，不依赖 Python 包安装。
-
-## 首次运行检查
-
-1. `probe_aspen_com.py` 通过（batch/gui/inp 三通道至少 batch 可用）。
-2. `python tools\verify_system.py` 全绿（结构、断链、示例 lint、离线测试）。
-3. 用 `examples/README.md` 里的示例或 `cases/_template/` 建第一个案例。
-4. 先设计（`aspen-model-plan`）→ lint → 确认；再执行（`aspen-plus-simulation`）。
+`verify_system.py` 不需要 Aspen，检查结构、引用、示例 lint 与离线测试；`probe` 探测本机 Aspen 通道，缓存写到 `%LOCALAPPDATA%\aspen-skill\capabilities.json`。
 
 ## Windows 注意
 
 - `win32com` 报"应用程序控制策略已阻止此文件"：换一个 Python 环境；不要擅自关闭 Smart App Control。
-- Aspen 单许可证：一次一个任务；`ASPEN_LOCK_DIR` 指向案例 `work/lock`。
+- Aspen 单许可证：一次一个任务；锁目录用 `ASPEN_LOCK_DIR`。
 - 中文/空格路径会导致 Aspen 临时文件异常；案例目录只用 ASCII。
-- 能力缓存写 `%LOCALAPPDATA%\aspen-skill\capabilities.json`，换机器/换 Python 后重跑探测。
+- 换机器/换 Python/升级 Aspen 后重跑 `probe`。
 
 ## 许可
 
-两个 skill 的许可证以各自上游为准（执行侧当前为"保留所有权利"，见其 `README.md`）。本系统仓库在发布前由仓库所有者确定许可证；在此之前按"保留所有权利"处理。
+本仓库未声明开源许可证；使用、分发前请确认所在组织的要求与 `skills/` 内各 skill 的许可声明。

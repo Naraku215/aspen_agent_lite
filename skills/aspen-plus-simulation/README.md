@@ -50,7 +50,6 @@ python tests\selftest_com.py            :: 需 Aspen + 许可证，约 5–10 �
 | `references/com-automation.md` | 通道选择、标准流程、坑表、节点路径、扫描、流程图布局 |
 | `references/cross-validation.md` | Aspen 与 Cantera/CEA/Fluent/HTRI/手算的分工与记录格式 |
 | `references/report-extraction.md` | `.rep/.sum/.his` 格式与取数 |
-| `references/gui-handoff.md` | COM 不可用/必须人工看 GUI 时的任务书模板 |
 | `scripts/aspen_env.py` | 能力缓存（探测写入，驱动读取） |
 | `scripts/probe_aspen_com.py` | 全矩阵探测：建模、运行、保存、Visible、`.inp`、耗时 |
 | `scripts/aspen_com.py` | 薄驱动：打开/新建、读写节点、运行、导出、警告、扫描、反应 |

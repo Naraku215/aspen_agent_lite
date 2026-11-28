@@ -36,55 +36,52 @@ def run(args: list[str]) -> subprocess.CompletedProcess:
 
 def main() -> int:
     required = [
-        "AGENTS.md", "README.md", "VERSION", "CHANGELOG.md",
+        "AGENTS.md", "README.md", ".gitignore",
         "templates/report.md",
         "cases/_template/README.md", "cases/_template/requirements.md",
         "examples/README.md",
         "docs/architecture.md", "docs/outputs.md", "docs/install.md",
-        "docs/decision-record.md", "docs/sync.md", "docs/refactor-plan.md",
         "tools/verify_system.py", "tools/new_case.py", "tools/check_case.py",
-        ".qoder/skills/aspen-model-plan/SKILL.md",
-        ".qoder/skills/aspen-model-plan/assets/model_plan-template.md",
-        ".qoder/skills/aspen-model-plan/scripts/lint_plan.py",
-        ".qoder/skills/aspen-plus-simulation/SKILL.md",
-        ".qoder/skills/aspen-plus-simulation/scripts/check_model.py",
-        ".qoder/skills/aspen-plus-simulation/tests/test_offline.py",
-        ".qoder/skills/aspen-plus-simulation/evals/check.py",
-        ".qoder/skills/aspen-plus-simulation/evals/evals.json",
+        "skills/aspen-model-plan/SKILL.md",
+        "skills/aspen-model-plan/assets/model_plan-template.md",
+        "skills/aspen-model-plan/scripts/lint_plan.py",
+        "skills/aspen-plus-simulation/SKILL.md",
+        "skills/aspen-plus-simulation/scripts/check_model.py",
+        "skills/aspen-plus-simulation/tests/test_offline.py",
+        "skills/aspen-plus-simulation/evals/check.py",
+        "skills/aspen-plus-simulation/evals/evals.json",
     ]
     for rel in required:
         check((ROOT / rel).is_file(), f"exists: {rel}", str(ROOT / rel))
 
     # Skill frontmatter names match directory names.
     for skill in ("aspen-model-plan", "aspen-plus-simulation"):
-        text = read(f".qoder/skills/{skill}/SKILL.md")
+        text = read(f"skills/{skill}/SKILL.md")
         fm = text.split("---", 2)[1] if text.startswith("---") else ""
         check(f"name: {skill}" in fm, f"frontmatter name: {skill}", fm[:80])
 
-    # No absolute user paths inside the copied skills.
+    # No absolute user paths inside the skills.
     patterns = [r"[A-Za-z]:\\Users\\", r"[A-Za-z]:/Users/", r"D:\\aspen_agent", r"D:/aspen_agent"]
     hits: list[str] = []
-    for p in (ROOT / ".qoder/skills").rglob("*"):
+    for p in (ROOT / "skills").rglob("*"):
         if p.suffix.lower() in {".py", ".md", ".json"}:
             t = p.read_text(encoding="utf-8", errors="replace")
             if any(re.search(pat, t) for pat in patterns):
                 hits.append(str(p.relative_to(ROOT)))
     check(not hits, "no absolute user paths in skills", ", ".join(sorted(set(hits))[:5]))
 
-    # No runtime artifacts inside the copied skills (root .git is allowed after the user inits).
+    # No runtime artifacts inside the skills.
     bad: list[str] = []
-    for p in (ROOT / ".qoder/skills").rglob("*"):
+    for p in (ROOT / "skills").rglob("*"):
         if p.name in {"__pycache__", ".pytest_cache", "aspen_lock.log", "outputs", ".git"}:
             bad.append(str(p.relative_to(ROOT)))
     check(not bad, "no runtime artifacts in skills", ", ".join(sorted(set(bad))[:5]))
 
     # Every relative reference in the design SKILL.md exists.
-    design = read(".qoder/skills/aspen-model-plan/SKILL.md")
+    design = read("skills/aspen-model-plan/SKILL.md")
     refs = {r for r in re.findall(r"`((?:references|assets|examples)/[^`]+)`", design) if "*" not in r}
-    missing = [r for r in sorted(refs) if not (ROOT / ".qoder/skills/aspen-model-plan" / r).exists()]
+    missing = [r for r in sorted(refs) if not (ROOT / "skills/aspen-model-plan" / r).exists()]
     check(not missing, "design SKILL.md references exist", ", ".join(missing))
-    check("handoff.md" not in design, "no dead handoff.md reference")
-
     # Report template contract.
     report = read("templates/report.md")
     missing_sections = [f"## {i}." for i in range(1, 9) if f"## {i}." not in report]
@@ -92,6 +89,7 @@ def main() -> int:
     check("checks/preflight" not in report and "checks-output" not in report,
           "report has no stale checks/ references")
     check("model/audit.json" in report, "report references model/audit.json")
+    check("skills/aspen-plus-simulation" in report, "report uses generic skills/ path")
 
     # Entry contract.
     agents = read("AGENTS.md")
@@ -99,15 +97,17 @@ def main() -> int:
         check(gate in agents, f"AGENTS has {gate}")
     for token in ("cases/<YYYYMMDD-ascii-slug>", "work/", "inputs/", "model/", "results/"):
         check(token in agents, f"AGENTS path contract: {token}")
+    check("skills/aspen-model-plan" in agents and ".qoder" not in agents,
+          "AGENTS uses generic skills/ paths")
 
     # Design examples lint.
     for ex in ("cumene-plan.md", "ng-flash-plan.md"):
-        r = run([".qoder/skills/aspen-model-plan/scripts/lint_plan.py",
-                 f".qoder/skills/aspen-model-plan/examples/{ex}"])
+        r = run(["skills/aspen-model-plan/scripts/lint_plan.py",
+                 f"skills/aspen-model-plan/examples/{ex}"])
         check(r.returncode == 0, f"design lint: {ex}", (r.stdout + r.stderr)[-200:])
 
     # Execution offline tests (no Aspen).
-    r = run([".qoder/skills/aspen-plus-simulation/tests/test_offline.py"])
+    r = run(["skills/aspen-plus-simulation/tests/test_offline.py"])
     check(r.returncode == 0, "execution offline tests", (r.stdout + r.stderr)[-300:])
 
     fails = [r for r in results if not r[0]]
