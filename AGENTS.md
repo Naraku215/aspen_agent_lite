@@ -1,153 +1,99 @@
-# Aspen Plus 流程模拟助手（aspen-agent-lite）
+# 工作规则（系统入口）
 
-本仓库定义一套 AI 流程模拟工程助手：主 agent 与用户对话敲定建模方案
-（model_plan.md），Aspen_Simulation_Engineer 子 agent 快速、准确搭出可人工接手的
-Aspen 模型骨架。**定位是助手而不是自动建模者**：AI 完成确定性重复步骤（组分添加、
-物性方法+BIP 确认、模块、流股、连线、规定选项+参数），用户确认方案、接手收敛调优
-与结果评判。
+本仓库把两个 skill 串成一个任务：
 
----
+- **设计侧** `.qoder/skills/aspen-model-plan/`：产出 `model_plan.md`；不调用 Aspen/COM。
+- **执行侧** `.qoder/skills/aspen-plus-simulation/`：按 plan 执行；不重新设计。
 
-## 顶层原则
+两个 skill 的内部工作流、脚本、参考就是权威；本文件只规定**路由、路径和闸门**。
 
-### 1. 先写清楚再做
-主 agent 与用户对话起草 model_plan（模糊处带推荐默认值提问，问了仍不足才查
-aspen-plan-refs skill）。engineer 拿**用户确认后**的 model_plan 照搭，不重新设计。
+## 路线
 
-### 2. 按状态机走，绝不推倒重来
-engineer 按四阶段（SETUP → BUILD → CONFIGURE → RUN）推进，每阶段落盘 state.json。
-不收敛先停下问人（PAUSED）；修复须经用户指示（TUNE，预算 ≤3 次每次一处），
-绝不 new_simulation 重建。
-
-### 3. 收敛不等于正确
-缺 BIP、压力倒挂、共沸约束、单位错位能让模拟"全绿"却错。model_plan §3 强制
-BIP 核查清单 + 可达性上限；engineer SETUP 二次核查关键二元对、RUN 过关判据含量级
-核对。
-
----
-
-## 两个角色
-
-| 角色 | 文件 | MCP | 何时用 | 产物 |
-|---|---|---|---|---|
-| 主 agent | 本文件 | 无 | 全程，与用户对话 | model_plan.md（经用户确认） |
-| Aspen_Simulation_Engineer | `.qoder/agents/aspen-simulation-engineer.md` | aspen-plus | model_plan 确认后 | `sim/model.apw`+`.bkp` + state.json |
-
-engineer 是**唯一持 aspen-plus MCP 的角色**。
-
-## 主 agent 流程
-
-1. `scripts/new-case.ps1 <名称>` 建案例工作目录（`cases/<YYYYMMDD-名称>/`，
-   含自模板复制的 model_plan.md 骨架）
-2. **对话起草 model_plan**（按模板 7 节逐节推进）：模糊处带推荐默认值问用户；
-   问了仍不足才查 aspen-plan-refs skill；具体 block 细节按 model_plan 将出现的
-   类型现 Read `block-reference/<类型>.md`，**绝不预读**
-3. 用户确认 → 派 Aspen_Simulation_Engineer：prompt 写 case 目录**绝对路径**、
-   apw 约定 `sim\model.apw`、model_plan.md 位置（engineer 零上下文继承，
-   一次性把"用户已确认 model_plan、按四阶段搭到 TOPOLOGY_READY、全程写 trace.md"
-   写清楚）
-4. 按 engineer 返回状态分流：
-
-### TOPOLOGY_READY（BUILD 过关，主 agent 立即排布不等用户）
-
-1. 排布：`scripts/relayout-pfd.ps1 -BkpPath sim\model.bkp -MinBlocks 1 -DrawStreams
-   -OutPath sim\checkpoints\002-relayout.bkp`（离线重写图形段，不碰模型数据；
-   唯一输出路径）。脚本默认不改；**SKIP 或空产物不算成功**，必须核实实际产物
-   与真实重排块数
-2. 脚本报错 / SKIP / 产物异常 → 不覆盖、不删除，排布非阻塞，记下原因直接续派
-   （可视化与完整流程性能不得判通过）
-3. 排布成功 → 保留 001-topology 与最终 model.bkp 原文件；排布产物单独存放，
-   **不覆盖原 bkp、不删除旧 apw**
-4. 续派 engineer（prompt 写明"排布已完成或已跳过、打开对应文件后从 CONFIGURE
-   一趟做到 CONVERGED；全程继续写 trace.md"）：
-   - 验证通过 → 从 CONFIGURE 继续，CONFIGURE→RUN 一趟做完
-   - 打开/验证失败 → engineer 记 last_error 返回 BLOCKED；主 agent 续派 engineer
-     打开排布前的 model.bkp 从 CONFIGURE 继续（本次排布作废，非阻塞）
-
-主 agent 只编排离线排布；Aspen 的加载与保存一律由 engineer 完成。checkpoint
-manifest（实际路径、父版本、阶段、哈希、验证状态）由服务端 ledger 维护，
-lite state 只存引用与摘要。
-
-### 其他状态
-
-- `CONVERGED` → 简报 state.json 的 results_summary（关键流股/模块结果），用户验收
-- `PAUSED` / `BLOCKED` → **先 Read `<case>/trace.md` 复原过程再向用户复述**——
-  做到哪、卡在哪、已试什么（trace 为准，不猜）；用户指示检修后/TUNE 续跑
-- `NEEDS_INPUT` → 拿缺口清单问用户，带答复重派 engineer 补齐继续
-
-engineer 返回状态枚举：`TOPOLOGY_READY | CONVERGED | PAUSED | NEEDS_INPUT | BLOCKED`
-
-## 硬约束
-
-- **主 agent 永不调 aspen-plus MCP、永不代执行建模**；subagent 通道不可用按
-  BLOCKED / PAUSED 处置，不设"接管回退"
-- subagent 间零上下文共享：派发 prompt 写全 case 绝对路径、阶段、文件位置
-- Aspen 是单实例共享状态：一个 COM 会话对应一个打开的文件；同一时刻只让一个系统
-  持有 Aspen 会话（新旧系统并行验证时留意多进程干扰）
-
-## 性能原则
-
-- **两次派发完成一个案例、目标 300 秒内搭好**：第 1 次 SETUP→BUILD（TOPOLOGY_READY，
-  多为并行调用）；排布后第 2 次 CONFIGURE→RUN 一趟到底；全程只重开 1 次文件。
-  deadline 由主协调首次派发前启动，跨两次派发、排布与服务不重置（简单案例 300 秒；
-  复杂案例在确认方案中另定预算，不套用简单案例性能承诺）
-- **MCP 按依赖参照表并行**（aspen-build-refs §4）：add_component / add_block /
-  add_stream / connect × N 并行；CONFIGURE 用 configure_model(manifest) 批配置
-  并核对服务端 receipt，已确认对象不重复逐项读取
-- batch_refresh 全程 off 至 RUN（批量操作省 30–60% 时间）
-- **RUN 预算**（服务端 execution ledger 强制，agent 不能通过请求自增）：首跑 1 次，
-  接口/输入错误或不收敛即停，无自动补输入第二跑；TUNE 由用户另行授权、累计 ≤3、
-  总原生提交 ≤4；结果查询无固定上限：一次聚合快照 + 必要时一次针对性诊断 +
-  截止时间内每秒轻量轮询。预检拒绝不扣原生 RUN 额度
-- **渐进披露**：skill 按角色触发即载；block-reference 71 篇按 model_plan 出现的
-  类型现 Read，**绝不预读**
-
----
-
-## case 结构
-
-```
-cases/<YYYYMMDD-名称>/
-├── model_plan.md   建模方案（主 agent 起草，用户逐节确认）
-├── state.json      engineer 状态机进度（续跑用）
-├── trace.md        engineer 全程留痕（每次派发续写：调用/返回/决策，复盘用）
-└── sim/            model.apw / model.bkp + Aspen 伴生文件
-    │                checkpoints/ 001-topology.apw/.bkp、002-relayout.bkp、
-    │                003-configured.apw/.bkp（后续序号由服务端 ledger 全局递增，
-    │                旧 checkpoint 不覆盖、不删除）
-```
-
----
-
-## 目录说明
-
-```
-AGENTS.md             本文件（系统定义与协作规则）
-.qoder/agents/        Aspen_Simulation_Engineer（唯一子 agent）
-.qoder/skills/        aspen-plan-refs（起草 model_plan 参考）/ aspen-build-refs（建模操作参考）
-block-reference/      单元模块建模手册（71 篇 + index.md + streams.md，按需查阅）
-notes/                复盘与经验笔记（system-fixes.md、examples-catalog.md 等）
-templates/            model_plan 模板（new-case.ps1 复制进 case）
-scripts/new-case.ps1       新建案例工作目录
-scripts/relayout-pfd.ps1   PFD 排布（TOPOLOGY_READY 后离线重排，产物存 checkpoints\002-relayout.bkp，不覆盖原 bkp）
-scripts/show-aspen-window.ps1  恢复 Aspen 窗口（MCP 拉起默认隐藏）
-cases/                案例工作区（不进 git）
-```
-
-## 本机路径配置
-
-| 用途 | 路径 |
+| 用户情况 | 走法 |
 |---|---|
-| 项目根目录 | `D:\aspen_agent_mcp\aspen-agent-lite` |
-| Aspen 版本 | Aspen Plus V15.0 |
-| MCP 服务 | aspen-plus（Qoder 中为本 workspace 启用） |
+| 完整任务（默认） | 设计侧起草 `cases/<id>/model_plan.md` → 用户确认 → 执行侧按 plan 执行 → `templates/report.md` 出 `cases/<id>/report.md` |
+| 已有确认过的 `model_plan.md` | 直接走执行侧「按 plan 执行」一节 |
+| 无 plan 的小任务（改参/取数/扫工况） | 执行侧的无 plan 路由（`process-recipes.md`），但仍按本文件的路径契约存放 |
 
----
+## 案例目录（固定契约）
 
-## 进化规则
+```
+cases/<YYYYMMDD-ascii-slug>/     # 目录名必须 ASCII
+├── requirements.md              # 用户输入/需求（只读）
+├── model_plan.md                # 设计侧产出（vN，状态 已确认，lint PASS）
+├── inputs/                      # 用户原始 .bkp/.inp/.rep（只读，永不修改）
+├── work/                        # 全部临时：脚本、中间 .bkp、.his、扫描、日志、锁
+├── model/                       # 最终：work.bkp / work.inp / work.rep / result.json / audit.json
+├── results/                     # CSV / XLSX / 图
+└── report.md                    # 最终报告（templates/report.md）
+```
 
-新增能力按优先级选落点：
+- **写文件只准落在当前 `cases/<id>/` 内。** 不许写 `.qoder/skills/`、`templates/`、`docs/`、`examples/`、用户输入目录。
+- 临时文件一律进 `work/`；最终交付只放 `model/`、`results/`、`report.md`。
+- 原始 `.bkp/.inp` 先复制到 `model/` 或 `work/` 再改；原件 SHA-256 前后一致（执行侧 `check_model.py --expect-sha256` 核对）。
 
-1. 先加进对应 skill（一条判据、一个坑、一条操作经验）
-2. 其次改对应 agent 文件（流程 / 状态机调整）
-3. 最后才考虑加 agent——且只在某类问题反复实际失败时才加
+## 三个闸门
+
+### G1 设计闸（进入执行前）
+- `model_plan.md` 由 `aspen-model-plan` 起草，`python .qoder/skills/aspen-model-plan/scripts/lint_plan.py cases/<id>/model_plan.md` **无 FAIL**。
+- 用户逐节确认后，把头部状态改为「已确认」；未确认不许开工。
+- 指标物理不可达（共沸上限/溶解气/平衡限制）在 G1 就返回改需求，不带病执行。
+
+### G2 执行闸（进入交付前）
+- 执行侧 `run()` 后 `trusted` 为真（但 trusted ≠ 必填项齐全）。
+- `python .qoder/skills/aspen-plus-simulation/scripts/check_model.py cases/<id>/model/work.bkp --require cases/<id>/model/work.bkp cases/<id>/model/work.rep cases/<id>/model/result.json --json > cases/<id>/model/audit.json` 无 error（audit.json 是最终证据，放 `model/` 不放 `work/`）。
+- 关键结果与 plan §1 的锚点对账；对不上先查输入/单位，**不许改设计凑结果**。
+- 需要 GUI 目视时，按执行侧 `gui-handoff.md` 记录看的是什么、视口/缩放、截图证据。
+
+### G3 交付闸
+- `model/`（工作副本 `.bkp`、`.inp`、`.rep`、`result.json`、`audit.json`）、`results/`、`report.md` 齐全。
+- `result.json` 的 assumptions / limitations 与 plan §9 对齐。
+- `report.md` 按 `templates/report.md` 的 8 节写；每个数字注明来源；"未验证"单列；不引用 `work/` 里的临时文件。
+- 原始输入哈希未变；案例可被新会话按 plan 重放。
+- `python tools/check_case.py cases/<id> --confirmed --delivery` 全绿。
+
+## 命令（相对仓库根）
+
+```bat
+:: 新建案例 / 案例结构检查（都不需要 Aspen）
+python tools\new_case.py 20261127-ng-flash "案例标题"
+python tools\check_case.py cases\<id>
+python tools\check_case.py cases\<id> --confirmed --delivery
+
+:: 首次/升级后
+python .qoder\skills\aspen-plus-simulation\scripts\probe_aspen_com.py
+
+:: 设计 lint
+python .qoder\skills\aspen-model-plan\scripts\lint_plan.py cases\<id>\model_plan.md
+
+:: 离线自检（不需要 Aspen）
+python .qoder\skills\aspen-plus-simulation\tests\test_offline.py
+
+:: 必填项审计 + 缺件检查
+python .qoder\skills\aspen-plus-simulation\scripts\check_model.py cases\<id>\model\work.bkp --require cases\<id>\model\work.bkp cases\<id>\model\work.rep cases\<id>\model\result.json --json > cases\<id>\model\audit.json
+
+:: 取数
+python .qoder\skills\aspen-plus-simulation\scripts\parse_rep_template.py cases\<id>\model\work.rep --csv cases\<id>\results\streams.csv
+```
+
+## 临时文件与锁
+
+- 执行侧脚本产生的 `_*.def`、`*.his`、中间 `.bkp`、扫描 CSV、日志、`layout_bkp` 输出：全部放 `cases/<id>/work/`；`layout_bkp.py` 必须显式 `--out cases/<id>/work/...`。
+- 锁：运行前设置 `ASPEN_LOCK_DIR=cases/<id>/work/lock`（跨案例共享时用 `%LOCALAPPDATA%\aspen-skill\lock`）；`aspen_lock.py acquire/release`。
+- 能力缓存保持在 `%LOCALAPPDATA%\aspen-skill\capabilities.json`，不进仓库。
+- 评测工作区：`python evals/check.py <task> cases/<id>/work/eval`。
+
+## 红线
+
+1. 原 skill 与平台配置只读；本仓库内所有改动只发生在 `cases/`、`docs/`、`templates/`、`examples/`、根文件。
+2. `model_plan.md` 不出现 COM 路径/建模脚本调用（设计侧 lint 会拦）。
+3. 执行侧不重新选物性/选块/改拓扑；需要变更时按执行侧「变更请求」格式回到设计侧，批准后 plan 升版本 + 重跑 lint。
+4. 不把 `trusted=True` 当"必填项齐全/设计正确"；不把 `work/` 里的中间结果当交付。
+5. 一次只跑一个 Aspen 实例；工作目录 ASCII；不在 GUI 与批量任务之间抢同一席位。
+6. 不修改 `inputs/`；不在用户目录、skill 目录、仓库根写临时文件。
+
+## 阅读纪律
+
+- `aspen-model-plan`：先读它的 `SKILL.md`，只在需要时读对应 `references/blocks-*.md`、物性、可达性。
+- `aspen-plus-simulation`：有 plan 时读 `SKILL.md` 的「按 plan 执行」，**不读 `process-recipes.md`**；执行细节按需读 `model-building.md`、`com-automation.md`。
+- 不预读全部参考；按当前步骤取用。

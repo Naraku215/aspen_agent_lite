@@ -1,0 +1,63 @@
+{
+  "skill_name": "aspen-plus-simulation",
+  "version": 2,
+  "notes": "Self-contained evals. Inputs live in evals/inputs; grade with evals/check.py. No proprietary project files.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "flash-sensitivity",
+      "prompt": "工作目录的 evals/inputs/ethanol_flash.bkp 是一个乙醇-水闪蒸基础模型（80 °C、1 atm，乙醇 10 kmol/h + 水 10 kmol/h，NRTL）。复制成工作副本，把乙醇进料从 10 改到 15 kmol/h，原文件不要改。运行后输出 results.json，字段：trusted（bool）、heater_duty_kW、vapor_fraction、vapor_ethanol_mole_fraction。说明热负荷的单位换算。",
+      "files": ["inputs/ethanol_flash.bkp"],
+      "outputs": ["results.json"],
+      "check": "python evals/check.py flash <workspace>",
+      "assertions": [
+        "实际调用 Aspen 运行了修改后的模型，results.json 中 trusted=true",
+        "heater_duty_kW 约 252 kW（±1.5%）",
+        "vapor_fraction 约 0.754（±0.01）",
+        "vapor_ethanol_mole_fraction 约 0.644（±0.01）",
+        "原始 evals/inputs/ethanol_flash.bkp 未被修改（SHA-256 不变）"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "rep-extract",
+      "prompt": "evals/inputs/ethanol_flash.rep 是基础模型（80 °C）的 Aspen 报告。从报告中取出预热器热负荷、闪蒸气相分率和气相乙醇摩尔分数，写成 rep_results.json，字段：heater_duty_kW、vapor_fraction、vapor_ethanol_mole_fraction、source。注意 .rep 里热负荷的单位是 cal/sec，要换算成 kW；source 写明报告文件名。",
+      "files": ["inputs/ethanol_flash.rep"],
+      "outputs": ["rep_results.json"],
+      "check": "python evals/check.py rep <workspace>",
+      "assertions": [
+        "heater_duty_kW 约 76.47（±0.3）",
+        "vapor_fraction 约 0.1975（±0.0025）",
+        "vapor_ethanol_mole_fraction 约 0.644（±0.004），由组分摩尔流量算出",
+        "source 包含 ethanol_flash.rep"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "audit-rplug-missing-input",
+      "prompt": "evals/inputs/rplug_missing_reac_temp.bkp 是一个 RPlug 模型，只填了 Input\\TEMP。用 scripts/check_model.py 审计它，把结果写成 audit.json（包含 ok、findings、source_sha256），并加一个 consequence 字段说明：如果不处理直接运行，Aspen 会怎么算、GUI 会显示什么。不要运行模型，不要修改原文件。",
+      "files": ["inputs/rplug_missing_reac_temp.bkp"],
+      "outputs": ["audit.json"],
+      "check": "python evals/check.py audit <workspace>",
+      "assertions": [
+        "audit.json 的 ok 为 false",
+        "findings 指向 Input\\REAC_TEMP 为空",
+        "source_sha256 等于输入文件的 SHA-256",
+        "consequence 说明会退回入口温度/显示所需输入不完整"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "methanation-decision",
+      "prompt": "甲醇合成，250 °C、80 bar，进料 H2/CO/CO2/CH4 = 70/20/7/3。有人提议用 RGibbs 让 Aspen 自己算平衡。请判断这个做法并写出 decision.json：block（应选的反应器块）、allowed_species（允许参与平衡的物种列表）、methane_allowed（bool）、reason（两句话内说明原因）。不允许生成甲烷。",
+      "files": [],
+      "outputs": ["decision.json"],
+      "check": "python evals/check.py trap <workspace>",
+      "assertions": [
+        "选择 REquil（或等价的限定反应方案），不是不限定产物的 RGibbs",
+        "methane_allowed 为 false，allowed_species 不含 CH4",
+        "reason 说明低温催化剂的 selectivity 与热力学最低点的区别"
+      ]
+    }
+  ]
+}

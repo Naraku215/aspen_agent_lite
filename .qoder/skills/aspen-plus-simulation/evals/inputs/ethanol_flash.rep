@@ -1,0 +1,282 @@
+                                                                                
+
+
+ + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + +
+ + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + +
+ + +                                                                         + +
+ + +                      ASPEN PLUS CALCULATION REPORT                      + +
+ + +                                                                         + +
+ + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + +
+ + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + +
+
+ ASPEN PLUS IS A TRADEMARK OF           HOTLINE:
+ ASPEN TECHNOLOGY, INC.                 U.S.A. 888/996-7100
+ 781/221-6400                           EUROPE (44) 1189-226555
+
+ PLATFORM: WIN-X64                                       NOVEMBER 25, 2026   
+ VERSION: 41.0   Build 609                               WEDNESDAY   
+ INSTALLATION:                                           10:56:06 A.M.       
+
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE    I
+                                                                                
+
+
+
+      ASPEN PLUS (R) IS A PROPRIETARY PRODUCT OF ASPEN TECHNOLOGY, INC.
+      (ASPENTECH), AND MAY BE USED ONLY UNDER AGREEMENT WITH ASPENTECH.
+      RESTRICTED RIGHTS LEGEND:  USE, REPRODUCTION, OR DISCLOSURE BY THE
+      U.S. GOVERNMENT IS SUBJECT TO RESTRICTIONS SET FORTH IN 
+      (i) FAR 52.227-14, Alt. III, (ii) FAR 52.227-19, (iii) DFARS 
+      252.227-7013(c)(1)(ii), or (iv) THE ACCOMPANYING LICENSE AGREEMENT,
+      AS APPLICABLE. FOR PURPOSES OF THE FAR, THIS SOFTWARE SHALL BE DEEMED
+      TO BE "UNPUBLISHED" AND LICENSED WITH DISCLOSURE PROHIBITIONS.
+      CONTRACTOR/SUBCONTRACTOR: ASPEN TECHNOLOGY, INC. 20 CROSBY DRIVE,
+      BEDFORD, MA 01730.
+                               TABLE OF CONTENTS                                
+
+
+            RUN CONTROL SECTION....................................  1
+                 RUN CONTROL INFORMATION...........................  1
+
+            FLOWSHEET SECTION......................................  2
+                 FLOWSHEET CONNECTIVITY BY STREAMS.................  2
+                 FLOWSHEET CONNECTIVITY BY BLOCKS..................  2
+                 COMPUTATIONAL SEQUENCE............................  2
+                 OVERALL FLOWSHEET BALANCE.........................  2
+
+            PHYSICAL PROPERTIES SECTION............................  3
+                 COMPONENTS........................................  3
+
+            U-O-S BLOCK SECTION....................................  4
+                 BLOCK:  F        MODEL: FLASH2....................  4
+                 BLOCK:  H        MODEL: HEATER....................  4
+
+            STREAM SECTION.........................................  6
+                 FEED HOT LIQ VAP..................................  6
+
+            PROBLEM STATUS SECTION.................................  7
+                 BLOCK STATUS......................................  7
+                                                                                
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 1       
+                                                                                
+                              RUN CONTROL SECTION                               
+
+ RUN CONTROL INFORMATION                 
+ -----------------------
+
+ THIS COPY OF ASPEN PLUS LICENSED TO                                 
+
+ TYPE OF RUN: NEW 
+
+ INPUT FILE NAME: _5603ttj.inm
+
+ OUTPUT PROBLEM DATA FILE NAME: _5603ttj 
+ LOCATED IN:                    
+
+
+ PDF SIZE USED FOR INPUT TRANSLATION:
+   NUMBER OF FILE RECORDS (PSIZE) =     0
+   NUMBER OF IN-CORE RECORDS      =   256
+ PSIZE NEEDED FOR SIMULATION    =   256
+
+ CALLING PROGRAM NAME:          apmain  
+ LOCATED IN:                    D:\projects\Aspen Plus V15.0\Engine\\xeq
+
+ SIMULATION REQUESTED FOR ENTIRE FLOWSHEET
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 2       
+                                                                                
+                               FLOWSHEET SECTION                                
+
+ FLOWSHEET CONNECTIVITY BY STREAMS       
+ ---------------------------------
+
+   STREAM     SOURCE     DEST           STREAM     SOURCE     DEST
+   FEED       ----       H              HOT        H          F       
+   VAP        F          ----           LIQ        F          ----    
+
+ FLOWSHEET CONNECTIVITY BY BLOCKS        
+ --------------------------------
+
+   BLOCK        INLETS                         OUTLETS
+   H            FEED                           HOT                         
+   F            HOT                            VAP LIQ                     
+
+ COMPUTATIONAL SEQUENCE                  
+ ----------------------
+
+ SEQUENCE USED WAS:
+    H F                                                                    
+
+ OVERALL FLOWSHEET BALANCE               
+ -------------------------
+
+                      ***  MASS AND ENERGY BALANCE  ***
+                                    IN              OUT        RELATIVE DIFF.
+    CONVENTIONAL COMPONENTS (KMOL/HR )
+       ETHANOL                   10.0000         10.0000         0.00000    
+       WATER                     10.0000         10.0000        0.177636E-15
+    TOTAL BALANCE
+       MOLE(KMOL/HR )            20.0000         20.0000         0.00000    
+       MASS(KG/HR   )            640.843         640.843        0.177402E-15
+       ENTHALPY(CAL/SEC )       -373978.        -355701.       -0.488741E-01
+
+                      ***  CO2 EQUIVALENT SUMMARY ***
+    FEED STREAMS CO2E             0.00000      KG/HR           
+    PRODUCT STREAMS CO2E          0.00000      KG/HR           
+    NET STREAMS CO2E PRODUCTION   0.00000      KG/HR           
+    UTILITIES CO2E PRODUCTION     0.00000      KG/HR           
+    TOTAL CO2E PRODUCTION         0.00000      KG/HR           
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 3       
+                                                                                
+                          PHYSICAL PROPERTIES SECTION                           
+
+ COMPONENTS                              
+ ----------
+
+  ID       TYPE  ALIAS          NAME
+   ETHANOL  C     C2H6O-2        ETHANOL                         
+   WATER    C     H2O            WATER                           
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 4       
+                                                                                
+                              U-O-S BLOCK SECTION                               
+
+ BLOCK:  F        MODEL: FLASH2          
+ ------------------------------
+   INLET STREAM:          HOT     
+   OUTLET VAPOR STREAM:   VAP     
+   OUTLET LIQUID STREAM:  LIQ     
+   PROPERTY OPTION SET:   NRTL      RENON (NRTL) / IDEAL GAS                    
+
+                      ***  MASS AND ENERGY BALANCE  ***
+                                    IN              OUT        RELATIVE DIFF.
+    TOTAL BALANCE
+       MOLE(KMOL/HR )            20.0000         20.0000         0.00000    
+       MASS(KG/HR   )            640.843         640.843        0.177402E-15
+       ENTHALPY(CAL/SEC )       -355701.        -355701.       -0.490927E-15
+
+                      ***  CO2 EQUIVALENT SUMMARY ***
+    FEED STREAMS CO2E             0.00000      KG/HR           
+    PRODUCT STREAMS CO2E          0.00000      KG/HR           
+    NET STREAMS CO2E PRODUCTION   0.00000      KG/HR           
+    UTILITIES CO2E PRODUCTION     0.00000      KG/HR           
+    TOTAL CO2E PRODUCTION         0.00000      KG/HR           
+
+                          ***  INPUT DATA  ***
+   TWO    PHASE  TP  FLASH
+   SPECIFIED TEMPERATURE K                                 353.150      
+   SPECIFIED PRESSURE    ATM                                 1.00000    
+   MAXIMUM NO. ITERATIONS                                   30
+   CONVERGENCE TOLERANCE                                     0.000100000
+
+                           ***  RESULTS  ***
+   OUTLET TEMPERATURE    K                                    353.15    
+   OUTLET PRESSURE       ATM                                  1.0000    
+   HEAT DUTY             CAL/SEC                              0.0000    
+   VAPOR FRACTION                                            0.19746    
+
+
+
+   V-L PHASE EQUILIBRIUM : 
+
+      COMP              F(I)           X(I)           Y(I)           K(I)      
+      ETHANOL          0.50000        0.46454        0.64412         1.3866    
+      WATER            0.50000        0.53546        0.35588        0.66463    
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 5       
+                                                                                
+                              U-O-S BLOCK SECTION                               
+
+ BLOCK:  H        MODEL: HEATER          
+ ------------------------------
+   INLET STREAM:          FEED    
+   OUTLET STREAM:         HOT     
+   PROPERTY OPTION SET:   NRTL      RENON (NRTL) / IDEAL GAS                    
+
+                      ***  MASS AND ENERGY BALANCE  ***
+                                    IN              OUT        RELATIVE DIFF.
+    TOTAL BALANCE
+       MOLE(KMOL/HR )            20.0000         20.0000         0.00000    
+       MASS(KG/HR   )            640.843         640.843         0.00000    
+       ENTHALPY(CAL/SEC )       -373978.        -355701.       -0.488741E-01
+
+                      ***  CO2 EQUIVALENT SUMMARY ***
+    FEED STREAMS CO2E             0.00000      KG/HR           
+    PRODUCT STREAMS CO2E          0.00000      KG/HR           
+    NET STREAMS CO2E PRODUCTION   0.00000      KG/HR           
+    UTILITIES CO2E PRODUCTION     0.00000      KG/HR           
+    TOTAL CO2E PRODUCTION         0.00000      KG/HR           
+
+                          ***  INPUT DATA  ***
+   TWO    PHASE  TP  FLASH
+   SPECIFIED TEMPERATURE                K                       353.150      
+   PRESSURE DROP                        ATM                       0.0        
+   MAXIMUM NO. ITERATIONS                                        30
+   CONVERGENCE TOLERANCE                                          0.000100000
+
+
+
+                           ***  RESULTS  ***
+   OUTLET TEMPERATURE    K                                    353.15    
+   OUTLET PRESSURE       ATM                                  1.0000    
+   HEAT DUTY             CAL/SEC                              18278.    
+   OUTLET VAPOR FRACTION                                     0.19746    
+
+
+
+   V-L PHASE EQUILIBRIUM : 
+
+      COMP              F(I)           X(I)           Y(I)           K(I)      
+      ETHANOL          0.50000        0.46454        0.64412         1.3866    
+      WATER            0.50000        0.53546        0.35588        0.66463    
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 6       
+                                                                                
+                                 STREAM SECTION                                 
+
+ FEED HOT LIQ VAP                                
+ ----------------
+
+ STREAM ID               FEED       HOT        LIQ        VAP     
+ FROM :                  ----       H          F          F       
+ TO   :                  H          F          ----       ----    
+
+ SUBSTREAM: MIXED   
+ PHASE:                  LIQUID     MIXED      LIQUID     VAPOR  
+ COMPONENTS: KMOL/HR         
+   ETHANOL               10.0000    10.0000     7.4562     2.5438
+   WATER                 10.0000    10.0000     8.5945     1.4055
+ TOTAL FLOW:         
+   KMOL/HR               20.0000    20.0000    16.0508     3.9492
+   KG/HR                640.8432   640.8432   498.3341   142.5091
+   L/MIN                 12.5962  1917.9050    10.5456  1907.3594
+ STATE VARIABLES:    
+   TEMP   K             298.1500   353.1500   353.1500   353.1500
+   PRES   ATM             1.0000     1.0000     1.0000     1.0000
+   VFRAC                  0.0        0.1975     0.0        1.0000
+   LFRAC                  1.0000     0.8025     1.0000     0.0   
+   SFRAC                  0.0        0.0        0.0        0.0   
+ ENTHALPY:           
+   CAL/MOL            -6.7316+04 -6.4026+04 -6.6012+04 -5.5954+04
+   CAL/GM             -2100.8611 -1998.1834 -2126.1774 -1550.6068
+   CAL/SEC            -3.7398+05 -3.5570+05 -2.9432+05 -6.1382+04
+ ENTROPY:            
+   CAL/MOL-K            -60.2371   -50.6289   -54.5207   -34.8118
+   CAL/GM-K              -1.8799    -1.5801    -1.7560    -0.9647
+ DENSITY:            
+   MOL/CC              2.6463-02  1.7380-04  2.5367-02  3.4509-05
+   GM/CC                  0.8479  5.5690-03     0.7876  1.2453-03
+ AVG MW                  32.0422    32.0422    31.0474    36.0852
+ ASPEN PLUS   PLAT: WIN-X64   VER: 41.0                   11/25/2026  PAGE 7       
+                                                                                
+                             PROBLEM STATUS SECTION                             
+
+ BLOCK STATUS                            
+ ------------
+
+ ****************************************************************************
+ *                                                                          *
+ * Calculations were completed normally                                     *
+ *                                                                          *
+ * All Unit Operation blocks were completed normally                        *
+ *                                                                          *
+ * All streams were flashed normally                                        *
+ *                                                                          *
+ ****************************************************************************
